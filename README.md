@@ -1,67 +1,76 @@
-CS student at Queen's University Belfast, doing machine learning research.
+I'm Karl, a second-year Computer Science student at Queen's University Belfast, graduating in 2029.
 
-<!--I study the gap between how models are **measured** and how they actually **behave**: what happens when a model is moved outside the conditions it was trained or evaluated under.-->
+I've recently taken an interest in low-level programming and performance engineering, particularly in the context of ML systems. I've been spending more time writing C++ and experimenting with how memory layout and hardware affect the performance of numerical code.
 
-[ORCID](https://orcid.org/0009-0000-0016-6121) · [LinkedIn](https://www.linkedin.com/in/karl-hanna-88919a396/) · [arXiv](https://arxiv.org/a/hanna_k_1)
+[LinkedIn](https://www.linkedin.com/in/karl-hanna-88919a396/) · [ORCID](https://orcid.org/0009-0000-0016-6121) · [arXiv](https://arxiv.org/a/hanna_k_1)
 
-**Currently:** looking for a 9 - 12 month ML research / research engineering placement starting June - September 2027.
+---
+
+## [CoTorch](https://github.com/cotenthusiast/cotorch)
+
+An experimental machine learning framework with a C++ core and Python bindings, built from scratch.
+
+Having trained a transformer in PyTorch, I wanted to understand what it would take to build the machinery underneath it.
+
+So far, I've implemented:
+
+- **[CPU matrix multiplication kernels](https://github.com/cotenthusiast/cotorch/blob/main/cpp/src/matmul.cpp)** using naive multiplication, IKJ loop reordering and cache blocking, achieving a 2.07× speedup over my naive baseline in single-threaded benchmarks.
+- **[Tensor abstraction](https://github.com/cotenthusiast/cotorch/blob/main/cpp/src/tensor.cpp)** with shared storage, shapes, strides and offsets, supporting zero-copy views, broadcasting, element-wise operations and reductions.
+
+I'm currently integrating the matrix multiplication kernels with the tensor implementation. From there, I'd like to explore further CPU optimisations, reverse-mode automatic differentiation and neural network training.
+
+The longer-term goal is to reproduce [Amadeus](https://github.com/cotenthusiast/amadeus-counterpoint), my 77.8M-parameter chess transformer, using my own framework.
+
+I'm also interested in LLM inference systems, particularly KV cache management, request scheduling and continuous batching.
+
+---
+
+## High-performance computing
+
+### CIUK 2026 Student Cluster Challenge
+
+Our team at Queen's University Belfast placed **first out of 13 UK university teams** in the qualifiers and **fourth overall** at the national finals in Manchester, sharing first place with Warwick in one of the challenges.
+
+My work included:
+
+- Tuning MPI/OpenMP configurations for HPL on EPCC's Cirrus supercomputer, reaching **16.69 TFLOP/s**, a 22% improvement over baseline.
+- Characterising hardware performance on DINE and DINE2 using LIKWID to establish baselines for lattice QCD simulations.
+- Setting up a reproducible ML environment on UCL's Condenser cloud for sensitive-data analysis.
 
 ---
 
 ## Research
 
-### [Amadeus Counterpoint](https://github.com/cotenthusiast/amadeus-counterpoint): *What happens when models of people meet?*
+### [Amadeus Counterpoint](https://github.com/cotenthusiast/amadeus-counterpoint) · *What happens when models of people meet?*
 
-If you model two people separately, each learned only from their interactions with *other* people, can you put the two models together and reproduce how they interact with **each other**?
+If you model two people separately, each learned only from their interactions with *other* people, can you put the models together and reproduce how they interact with **each other**?
 
-Chess is the controlled testbed: eight elite players, with every direct game between a pair held out during training.
+I explored this using chess, modelling eight elite players and holding out their direct encounters during training.
 
-<!-- TODO: one sentence with the headline result, e.g. "Composed player models recover X of the held-out pair's behaviour, measured by Y." -->
+I trained a 77.8M-parameter transformer from scratch, implemented three player personalisation methods and simulated 3.36 million games. I evaluated the resulting interactions against 1,609 held-out games across all 28 player pairs.
 
-- Trained a 77.8M-parameter transformer from scratch with player-specific behavioural representations
-- Leave-one-opponent-out training and held-out dyadic evaluation, run on SLURM/HPC
+Player-specific representations improved win/draw/loss distributions for 22 of 28 pairs, while candidate move reranking improved opening distributions for 27 of 28.
 
-**Python · PyTorch · SLURM/HPC** · Independent research · Under review (AAMAS 2027)
-[Paper](https://arxiv.org/abs/2609.35835) · [Code](https://github.com/cotenthusiast/amadeus-counterpoint)
+**Python · PyTorch · SLURM**  
+[Preprint](https://arxiv.org/abs/2609.35835) · Independent research · Submitted to AAMAS 2027
 
-<!-- TODO: one figure (e.g. the held-out dyad setup) -->
+### [ChoiceBench](https://github.com/cotenthusiast/choicebench) · *A model can be accurate without being consistent*
 
----
+If an LLM changes its answer when you rearrange the options of a multiple-choice question, what does its accuracy actually measure?
 
-### [ChoiceBench](https://github.com/cotenthusiast/choicebench): *A model can be accurate without being consistent*
+I built a configurable, asynchronous evaluation framework supporting multiple answering strategies, hosted and local inference, caching and resumable experiments.
 
-LLM multiple-choice scores mix up knowledge with sensitivity to the order the options appear in. Hiding option labels while the model commits to an answer, or scoring each option in isolation (unbiased by construction), does **not** reliably improve accuracy, while cyclic permutation often does. Removing positional influence and gaining accuracy turn out to be different things.
+We evaluated four language models on 2,312 questions across two benchmarks and ten experimental conditions. Reducing sensitivity to answer order did not reliably improve accuracy. The two properties can diverge, even under methods designed to eliminate positional bias.
 
-- Built the evaluation framework behind the paper: multiple answering strategies, benchmarks, hosted and local models, reproducible HPC runs
-- Reproduced Zheng et al. (ICLR 2024) PriDe results at full MMLU scale (13,564 questions)
-- Six models across MMLU and ARC-Challenge, with exact and bootstrap confidence intervals and per-question flip rates
-
-**Python · PyTorch · Hugging Face · vLLM · SLURM/HPC** · Under Review (ARR, aimed at NAACL 27)
-[Paper](https://arxiv.org/abs/2608.11947) · [Code](https://github.com/cotenthusiast/choicebench)
+**Python · PyTorch · Hugging Face · vLLM · SLURM**  
+[Preprint](https://arxiv.org/abs/2608.11947) · First author, with Chen Feng · Resubmitted to ACL Rolling Review
 
 ---
 
-## Papers
+<img align="right" src="koi/koi.gif" width="160" alt="My koi" />
 
-- **K. Hanna**, C. Feng. *A, B, C, or Stable? Accuracy and Order Sensitivity Diverge in LLM Multiple-Choice Evaluation.* arXiv:2608.11947, 2026. [[paper]](https://arxiv.org/abs/2608.11947) [[code]](https://github.com/cotenthusiast/choicebench)
-- **K. Hanna.** *Amadeus: When Models of People Meet.* arXiv:2609.35835, 2026. Under review. [[paper]](https://arxiv.org/abs/2609.35835) [[code]](https://github.com/cotenthusiast/amadeus-counterpoint)
+### Earlier implementations
 
----
-
-## In progress: the Co stack
-
-A planned ML stack built from first principles, from tensor operations up to a coding agent. Work in progress: CoTorch is underway, and the other two follow.
-
-- **[CoTorch](https://github.com/cotenthusiast/CoTorch)** · *in progress*: a PyTorch-style framework with a C++ core. The plan covers tensors, autograd, neural networks and classical ML, on my own CPU kernels and a hand-written CUDA backend.
-- **[CoInfer](https://github.com/cotenthusiast/CoInfer)** · *planned*: an LLM inference engine (autoregressive decoding, KV caching, batching and scheduling), to be built in parallel with CoTorch's CUDA backend.
-- **[CoHarness](https://github.com/cotenthusiast/CoHarness)** · *planned*: a coding-agent harness covering model integration, tool calling, context management and agent loops.
-
-Earlier from-scratch work: [mini-gpt](https://github.com/cotenthusiast/mini-gpt) · [BPE tokenizer](https://github.com/cotenthusiast/BPE-tokenizer) · [NumPy neural network](https://github.com/cotenthusiast/neural-network-from-scratch)
-
----
-
-<img align="right" src="koi/koi.gif" width="200" alt="My koi" />
-
-- **Languages:** Python · C++ · Java · Bash
-- **ML & research:** PyTorch · NumPy · Hugging Face · vLLM
-- **Infrastructure:** Linux · SLURM/HPC · Git · CI (GitHub Actions) · LaTeX
+- [mini-gpt](https://github.com/cotenthusiast/mini-gpt)
+- [BPE tokenizer](https://github.com/cotenthusiast/BPE-tokenizer)
+- [Neural network in NumPy](https://github.com/cotenthusiast/neural-network-from-scratch)
