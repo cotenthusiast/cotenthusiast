@@ -1,3 +1,5 @@
+<img align="right" src="koi/koi.gif" width="160" alt="My koi" />
+
 I'm Karl, a second-year Computer Science student at Queen's University Belfast, graduating in 2029.
  
 I'm interested in low-level programming and performance engineering, particularly in the context of ML systems. I've been spending more time writing C++ and experimenting with how memory layout and hardware affect the performance of numerical code.
@@ -16,13 +18,15 @@ Having trained a transformer in PyTorch, I wanted to understand what it would ta
  
 So far, I've implemented:
  
-- **[CPU matrix multiplication kernels](https://github.com/cotenthusiast/cotorch/blob/main/cpp/src/matmul.cpp)** using naive multiplication, IKJ loop reordering and cache blocking. The IKJ kernel reaches 38.3 GFLOP/s on 1024×1024 matrices, a 68× speedup over my naive baseline (single-threaded, `-O3 -march=native`).
+- **[CPU matrix multiplication kernels](https://github.com/cotenthusiast/cotorch/blob/main/cpp/src/matmul.cpp)** using naive multiplication, IKJ loop reordering and cache blocking. The IKJ kernel reaches 38.3 GFLOP/s on 1024×1024 matrices, a 68× speedup over my naive baseline (single-threaded, `-O3 -march=native`). There is also an optional OpenBLAS kernel to compare against.
 - **[Tensor abstraction](https://github.com/cotenthusiast/cotorch/blob/main/cpp/src/tensor.cpp)** with shared storage, shapes, strides and offsets, supporting zero-copy views, broadcasting, element-wise operations, reductions and matrix multiplication, with Python bindings and NumPy interoperability.
-- **Reverse-mode autograd** that records operations as they run and works backwards through the graph, including through broadcasting and batched matrix multiplication.
+- **[Reverse-mode autograd](https://github.com/cotenthusiast/cotorch/blob/main/cpp/src/autograd.cpp)** that records operations as they run and works backwards through the graph, covering element-wise operations, reductions, views and batched matrix multiplication, all with broadcasting.
+- **[Cross-entropy](https://github.com/cotenthusiast/cotorch/blob/main/src/cotorch/functional.py) and [optimisers](https://github.com/cotenthusiast/cotorch/blob/main/src/cotorch/optim.py)** (SGD and Adam), written in Python on top of the C++ core.
+- **Faster element-wise operations.** Between 0.1.0 and 0.2.0, a training step on a small network went from 24.7 ms to 0.94 ms (26×, single-threaded), mostly from changing how these operations step through memory.
  
 I've used it to train a neural network on Fashion-MNIST to 89.0% validation accuracy, close to the 89.1% I got from [the version I wrote in NumPy](https://github.com/cotenthusiast/neural-network-from-scratch) in February. The results are in [corollary](https://github.com/cotenthusiast/corollary), a repo of short results that follow directly from CoTorch.
 
-Next are the remaining gradients, faster element-wise operations and a small transformer.
+Next is a small transformer.
  
 The longer-term goal is to reproduce [Amadeus](https://github.com/cotenthusiast/amadeus-counterpoint), my 77.8M-parameter chess transformer, using my own framework.
  
@@ -71,8 +75,6 @@ We evaluated four language models on 2,312 questions across two benchmarks and t
 [Preprint](https://arxiv.org/abs/2608.11947) · First author, with Chen Feng
  
 ---
- 
-<img align="right" src="koi/koi.gif" width="160" alt="My koi" />
  
 ### Earlier implementations
  
